@@ -43,16 +43,9 @@ def read_header(file_path: Path) -> list[str]:
         return next(csv.reader(file))
 
 
-def create_tables(cursor, columns: list[str]) -> None:
-    """Create the raw schema, the loans table and the load log, if missing."""
+def create_load_log(cursor) -> None:
+    """Create the raw schema and the load log, if missing."""
     cursor.execute("CREATE SCHEMA IF NOT EXISTS raw")
-
-    # Every column is text: raw keeps the source as it is, staging fixes types.
-    column_list = sql.SQL(", ").join(
-        sql.SQL("{} text").format(sql.Identifier(name)) for name in columns
-    )
-    cursor.execute(sql.SQL("CREATE TABLE IF NOT EXISTS {} ({})").format(TABLE, column_list))
-
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS raw.load_log (
             file_name text PRIMARY KEY,
@@ -60,6 +53,17 @@ def create_tables(cursor, columns: list[str]) -> None:
             loaded_at timestamptz NOT NULL DEFAULT now()
         )
     """)
+
+
+def create_tables(cursor, columns: list[str]) -> None:
+    """Create the loans table and the load log, if missing."""
+    create_load_log(cursor)
+
+    # Every column is text: raw keeps the source as it is, staging fixes types.
+    column_list = sql.SQL(", ").join(
+        sql.SQL("{} text").format(sql.Identifier(name)) for name in columns
+    )
+    cursor.execute(sql.SQL("CREATE TABLE IF NOT EXISTS {} ({})").format(TABLE, column_list))
 
 
 
