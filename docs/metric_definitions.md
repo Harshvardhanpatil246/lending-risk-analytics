@@ -30,11 +30,13 @@ Every loan goes into **one** of 3 groups:
 | Fully Paid | ✅ **Good** | All money paid back |
 | Charged Off | ❌ **Bad** | We wrote it off as lost money |
 | Default (121+ days late) | ❌ **Bad** | Almost always becomes Charged Off |
-| Late (31–120 days) | ⏳ **Not finished** | Still running. Some borrowers catch up |
-| Late (16–30 days) | ⏳ **Not finished** | Still running |
+| Late (31-120 days) | ⏳ **Not finished** | Still running. Some borrowers catch up |
+| Late (16-30 days) | ⏳ **Not finished** | Still running |
 | In Grace Period | ⏳ **Not finished** | Still running |
 | Current | ⏳ **Not finished** | Still running, paying on time |
-| Does not meet the credit policy. Status: X | Same group as X | Old loans from older rules. We mark them with a flag (`is_old_credit_policy`) so we can remove them if needed |
+| Issued | ⏳ **Not finished** | Just given, no payments yet |
+| Does not meet the credit policy. Status:Fully Paid | ✅ **Good** | Old loans from older rules. We mark them with a flag (`is_old_credit_policy`) so we can remove them if needed |
+| Does not meet the credit policy. Status:Charged Off | ❌ **Bad** | Same flag. Match the exact text (no space after `Status:`) |
 
 **Important:** not-finished loans are **left out** of the bad rate, loss rate and LGD.
 **Why?** They may still go bad. Counting them as good makes the bad rate look too low.
@@ -136,4 +138,12 @@ These use **finished loans only**, so we know the result of every loan.
 
 - Every metric can be split by group: grade, vintage (issue month or year), purpose, term, state, income, DTI, FICO score.
 - **Simple profit:** we ignore fees and the company's own costs.
-- **Data column names** (for example, the column for "principal paid back") are checked in Phase 2 and added here.
+- **Data column names** (checked in Phase 2, accepted loans file):
+
+| Word in this file | Column |
+|---|---|
+| Loan amount | `funded_amnt` |
+| Principal paid back | `total_rec_prncp` |
+| Interest income | `total_rec_int` |
+| Recoveries | `recoveries` |
+| Collection fee | `collection_recovery_fee` |
